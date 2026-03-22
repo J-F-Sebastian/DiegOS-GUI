@@ -47,8 +47,8 @@ private:
 	ViewZBuffer();
 
 	Rectangle screen;
-	// uint32_t *buffer;
 	uint8_t *buffer;
+	// uint32_t *buffer;
 	// int width;
 };
 

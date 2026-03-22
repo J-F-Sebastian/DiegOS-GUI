@@ -27,6 +27,7 @@ ViewZBuffer *ViewZBuffer::instance()
 	return &obj;
 }
 
+#if 1
 void ViewZBuffer::configure(Rectangle &mainscreen)
 {
 	screen = mainscreen;
@@ -94,6 +95,7 @@ void ViewZBuffer::clear()
 bool ViewZBuffer::isAreaSet(Rectangle &area)
 {
 	int x, y, base;
+	uint32_t *fast;
 
 	if (screen.includes(area))
 	{
@@ -102,13 +104,41 @@ bool ViewZBuffer::isAreaSet(Rectangle &area)
 		 */
 		base = area.ul.y * screen.width() + area.ul.x;
 
-		for (y = 0; y < area.height(); y++)
+		if (base % 4)
 		{
-			for (x = 0; x < area.width(); x++)
-				if (buffer[base++] == 0)
-					return false;
+			for (y = 0; y < area.height(); y++)
+			{
+				for (x = 0; x < area.width(); x++)
+					if (buffer[base++] == 0)
+						return false;
 
-			base += screen.width() - area.width();
+				base += screen.width() - area.width();
+			}
+		}
+		else
+		{
+			for (y = 0; y < area.height(); y++)
+			{
+				fast = reinterpret_cast<uint32_t *>(buffer + base);
+				for (x = 0; x < area.width() / 4; x++)
+					if (fast[x] == 0)
+						return false;
+
+				base += screen.width();
+			}
+			if (area.width() % 4)
+			{
+				for (y = 0; y < area.height(); y++)
+				{
+					fast = reinterpret_cast<uint32_t *>(buffer + base);
+					fast += area.width() / 4;
+					for (x = 0; x < area.width() % 4; x++)
+						if (fast[x] == 0)
+							return false;
+
+					base += screen.width();
+				}
+			}
 		}
 	}
 
@@ -118,6 +148,7 @@ bool ViewZBuffer::isAreaSet(Rectangle &area)
 bool ViewZBuffer::isAreaClear(Rectangle &area)
 {
 	int x, y, base;
+	uint32_t *fast;
 
 	if (screen.includes(area))
 	{
@@ -126,19 +157,47 @@ bool ViewZBuffer::isAreaClear(Rectangle &area)
 		 */
 		base = area.ul.y * screen.width() + area.ul.x;
 
-		for (y = 0; y < area.height(); y++)
+		if (base % 4)
 		{
-			for (x = 0; x < area.width(); x++)
-				if (buffer[base++] == 1)
-					return false;
+			for (y = 0; y < area.height(); y++)
+			{
+				for (x = 0; x < area.width(); x++)
+					if (buffer[base++])
+						return false;
 
-			base += screen.width() - area.width();
+				base += screen.width() - area.width();
+			}
+		}
+		else
+		{
+			for (y = 0; y < area.height(); y++)
+			{
+				fast = reinterpret_cast<uint32_t *>(buffer + base);
+				for (x = 0; x < area.width() / 4; x++)
+					if (fast[x])
+						return false;
+
+				base += screen.width();
+			}
+			if (area.width() % 4)
+			{
+				for (y = 0; y < area.height(); y++)
+				{
+					fast = reinterpret_cast<uint32_t *>(buffer + base);
+					fast += area.width() / 4;
+					for (x = 0; x < area.width() % 4; x++)
+						if (fast[x])
+							return false;
+
+					base += screen.width();
+				}
+			}
 		}
 	}
 
 	return true;
 }
-
+#endif
 #if 0
 void ViewZBuffer::configure(Rectangle &mainscreen)
 {
