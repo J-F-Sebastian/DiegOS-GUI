@@ -59,7 +59,7 @@ void Point::sub(Point &other)
 
 void Point::print()
 {
-	std::cout << "POINT " << std::hex << (intptr_t)this << " (" << std::dec << x << "," << y << ")" << std::endl;
+	std::cout << "POINT " << std::hex << reinterpret_cast<intptr_t>(this) << " (" << std::dec << x << "," << y << ")" << std::endl;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -267,7 +267,7 @@ void Rectangle::height(int h)
 
 void Rectangle::print()
 {
-	std::cout << "RECTANGLE " << std::hex << (intptr_t)this << std::dec << std::endl;
+	std::cout << "RECTANGLE " << std::hex << reinterpret_cast<intptr_t>(this) << std::dec << std::endl;
 	std::cout << "UL ";
 	ul.print();
 	std::cout << "LR ";
