@@ -18,6 +18,7 @@
  */
 
 #include <cstring>
+// #include <climits>
 
 #include "viewzbuffer.h"
 
@@ -225,64 +226,139 @@ ViewZBuffer::~ViewZBuffer()
 void ViewZBuffer::set(Rectangle &area)
 {
 	int run, x, y, base;
-	uint32_t prologue, epilogue;
+	uint32_t prologue, epilogue, p = ULONG_MAX, e = ULONG_MAX;
 
 	if (screen.includes(area))
 	{
 		/*
 		 * base is the starting pointer inside the buffer.
 		 */
-		base = area.ul.y * width + area.ul.x;
+		base = area.ul.y * width + area.ul.x / 32;
 
 		/*
-		 * run is the number of buffer cells to be set to (-1UL) excluding prologue
-		 * and epilogue.
-		 * Prologue is 0 if area.ul.x is multiple of 32, run will take care of it.
-		 */
-		run = area.width();
-		if (area.ul.x % 32)
-			run -= 32 - area.ul.x % 32;
-		run -= area.lr.x % 32;
-		run /= 32;
-
-		/*
-		 * the prologue is the bit string starting the sequence,
-		 * it can be 0 if area.ul.x is multiple of 32, otherwise
-		 * it can be set to 2 different logical values
-		 *
-		 * MSB        LSB    The area covers the whole buffer cell
-		 * 111110...00000
-		 *
-		 * MSB        LSB    The area does not cover the whole buffer cell
-		 * 000011110..000
-		 *
-		 * Last case implies area.ul.x % 32 + area.width() < 32.
+		 * Prologue and epilogue are the bit strings to be set at the beginning and end of the sequence.
+		 * Initially they are set to the offset from the start of a 32 bit word.
+		 * They are then converted to the bit strings to be set.
+		 * Prologue is the offset of the left edge of the area, epilogue is the offset of the right edge of the area.
+		 * Prologue is the count of bits to be cleared at the beginning of the first cell, epilogue is the count of bits
+		 * to be set at the end of the last cell.
 		 */
 		prologue = area.ul.x % 32;
-		if (prologue)
-		{
-			prologue = (-1UL) << prologue;
-			if (area.ul.x % 32 + area.width() < 32)
-				prologue &= (-1UL) >> (32 - area.ul.x % 32 - area.width());
-		}
+		epilogue = area.lr.x % 32;
 
 		/*
-		 * The epilogue is the bit string terminating the sequence.
-		 * It can be 0 if area.lr.x is multiple of 32.
+		 * run is the number of bits to be set.
 		 */
-		epilogue = area.lr.x % 32;
-		if (epilogue)
-			epilogue = (-1UL) >> (32 - epilogue);
+		run = area.width();
 
-		for (y = 0; y < area.height(); y++)
+		if (prologue == 0 && epilogue == 31)
 		{
+			/*
+			 * Pancake! We need to fill in full words only
+			 */
+			run = area.width() / 32;
+
+			for (y = 0; y < area.height() / 2; y++)
+			{
+				for (x = 0; x < run; x++)
+					buffer[base++] = (ULONG_MAX);
+				base += width;
+				for (x = 0; x < run; x++)
+					buffer[--base] = (ULONG_MAX);
+				base += width;
+			}
+			if (area.height() & 1)
+			{
+				for (x = 0; x < run; x++)
+					buffer[base++] = (ULONG_MAX);
+			}
+		}
+		else
+		{
+			/*
+			 * Convert prologue and epilogue to bit strings.
+			 */
 			if (prologue)
-				buffer[base++] |= prologue;
-			for (x = 0; x < run; x++)
-				buffer[base++] = (-1UL);
-			if (epilogue)
-				buffer[base++] |= epilogue;
-			base += width - area.width();
+				p = (ULONG_MAX) << prologue;
+			if (epilogue != 31)
+				e = (ULONG_MAX) >> (31 - epilogue);
+
+			/*
+			 * Adjust run subtracting prologue and epilogue.
+			 */
+			run -= (31 - prologue);
+			run -= epilogue;
+			run /= 32;
+
+			/*
+			 * Case 1: we need to use only p and e to set the bits,
+			 * the number of bits to be set is less than 64,
+			 * so the area covers at most 2 cells not fully set.
+			 */
+			if (run == 0)
+			{
+				/*
+				 * 1 cell only
+				 */
+				if (area.ul.x / 32 == area.lr.x / 32)
+				{
+					if (p && e)
+						p &= e;
+					else if (!p)
+						p = e;
+
+					for (y = 0; y < area.height(); y++)
+					{
+						buffer[base] |= p;
+						base += width;
+					}
+				}
+				else
+				{
+					for (y = 0; y < area.height() / 2; y++)
+					{
+						buffer[base++] |= p;
+						buffer[base++] |= e;
+						base += width;
+						buffer[--base] |= e;
+						buffer[--base] |= p;
+						base += width;
+					}
+					if (area.height() & 1)
+					{
+						buffer[base++] |= p;
+						buffer[base] |= e;
+					}
+				}
+			}
+			/*
+			 * Case 2: number of bits is more than 64 so the number of cells involved is more than 2,
+			 * prologue and epilogue might be zero, but they cannot overlap.
+			 * Run is greater or equal to 1, so there is at least one cell fully covered by the area.
+			 */
+			else
+			{
+				for (y = 0; y < area.height() / 2; y++)
+				{
+					buffer[base++] |= p;
+					for (x = 0; x < run; x++)
+						buffer[base++] = (ULONG_MAX);
+					buffer[base] |= e;
+					base += width;
+					buffer[base] |= e;
+					for (x = 0; x < run; x++)
+						buffer[--base] = (ULONG_MAX);
+					buffer[--base] |= p;
+					base += width;
+				}
+				if (area.height() & 1)
+				{
+					buffer[base++] |= p;
+					for (x = 0; x < run; x++)
+						buffer[base++] = (ULONG_MAX);
+					buffer[base] |= e;
+				}
+			}
 		}
 	}
 }
@@ -290,108 +366,471 @@ void ViewZBuffer::set(Rectangle &area)
 void ViewZBuffer::clear(Rectangle &area)
 {
 	int run, x, y, base;
-	uint32_t prologue, epilogue;
+	uint32_t prologue, epilogue, p = 0, e = 0;
 
 	if (screen.includes(area))
 	{
 		/*
 		 * base is the starting pointer inside the buffer.
 		 */
-		base = area.ul.y * width + area.ul.x;
+		base = area.ul.y * width + area.ul.x / 32;
 
 		/*
-		 * run is the number of buffer cells to be set to (-1UL) excluding prologue
-		 * and epilogue.
-		 * Prologue is 0 if area.ul.x is multiple of 32, run will take care of it.
-		 */
-		run = area.width();
-		if (area.ul.x % 32)
-			run -= 32 - area.ul.x % 32;
-		run -= area.lr.x % 32;
-		run /= 32;
-
-		/*
-		 * the prologue is the bit string starting the sequence,
-		 * it can be 0 if area.ul.x is multiple of 32, otherwise
-		 * it can be set to 2 different logical values
-		 *
-		 * MSB        LSB    The area covers the whole buffer cell
-		 * 111110...00000
-		 *
-		 * MSB        LSB    The area does not cover the whole buffer cell
-		 * 000011110..000
-		 *
-		 * Last case implies area.ul.x % 32 + area.width() < 32.
+		 * Prologue and epilogue are the bit strings to be set at the beginning and end of the sequence.
+		 * Initially they are set to the offset from the start of a 32 bit word.
+		 * They are then converted to the bit strings to be set.
+		 * Prologue is the offset of the left edge of the area, epilogue is the offset of the right edge of the area.
+		 * Prologue is the count of bits to be cleared at the beginning of the first cell, epilogue is the count of bits
+		 * to be set at the end of the last cell.
 		 */
 		prologue = area.ul.x % 32;
-		if (prologue)
-		{
-			prologue = (-1UL) << prologue;
-			if (area.ul.x % 32 + area.width() < 32)
-				prologue &= (-1UL) >> (32 - area.ul.x % 32 - area.width());
-		}
+		epilogue = area.lr.x % 32;
 
 		/*
-		 * The epilogue is the bit string terminating the sequence.
-		 * It can be 0 if area.lr.x is multiple of 32.
+		 * run is the number of bits to be set.
 		 */
-		epilogue = area.lr.x % 32;
-		if (epilogue)
-			epilogue = (-1UL) >> (32 - epilogue);
+		run = area.width();
 
-		for (y = 0; y < area.height(); y++)
+		if (prologue == 0 && epilogue == 31)
 		{
+			/*
+			 * Pancake! We need to fill in full words only
+			 */
+			run = area.width() / 32;
+
+			for (y = 0; y < area.height() / 2; y++)
+			{
+				for (x = 0; x < run; x++)
+					buffer[base++] = 0;
+				base += width;
+				for (x = 0; x < run; x++)
+					buffer[--base] = 0;
+				base += width;
+			}
+			if (area.height() & 1)
+			{
+				for (x = 0; x < run; x++)
+					buffer[base++] = 0;
+			}
+		}
+		else
+		{
+			/*
+			 * Convert prologue and epilogue to bit strings.
+			 */
 			if (prologue)
-				buffer[base++] &= ~prologue;
-			for (x = 0; x < run; x++)
-				buffer[base++] = 0;
-			if (epilogue)
-				buffer[base++] &= ~epilogue;
-			base += width - area.width();
+				p = ~((ULONG_MAX) << prologue);
+			if (epilogue != 31)
+				e = ~((ULONG_MAX) >> (31 - epilogue));
+
+			/*
+			 * Adjust run subtracting prologue and epilogue.
+			 */
+			run -= (31 - prologue);
+			run -= epilogue;
+			run /= 32;
+
+			/*
+			 * Case 1: we need to use only p and e to set the bits,
+			 * the number of bits to be set is less than 64,
+			 * so the area covers at most 2 cells not fully set.
+			 */
+			if (run == 0)
+			{
+				/*
+				 * 1 cell only
+				 */
+				if (area.ul.x / 32 == area.lr.x / 32)
+				{
+					if (p && e)
+						p &= e;
+					else if (!p)
+						p = e;
+
+					for (y = 0; y < area.height(); y++)
+					{
+						buffer[base] &= p;
+						base += width;
+					}
+				}
+				else
+				{
+					for (y = 0; y < area.height() / 2; y++)
+					{
+						buffer[base++] &= p;
+						buffer[base++] &= e;
+						base += width;
+						buffer[--base] &= e;
+						buffer[--base] &= p;
+						base += width;
+					}
+					if (area.height() & 1)
+					{
+						buffer[base++] &= p;
+						buffer[base] &= e;
+					}
+				}
+			}
+			/*
+			 * Case 2: number of bits is more than 64 so the number of cells involved is more than 2,
+			 * prologue and epilogue might be zero, but they cannot overlap.
+			 * Run is greater or equal to 1, so there is at least one cell fully covered by the area.
+			 */
+			else
+			{
+				for (y = 0; y < area.height() / 2; y++)
+				{
+					buffer[base++] &= p;
+					for (x = 0; x < run; x++)
+						buffer[base++] = 0;
+					buffer[base] &= e;
+					base += width;
+					buffer[base] &= e;
+					for (x = 0; x < run; x++)
+						buffer[--base] = 0;
+					buffer[--base] &= p;
+					base += width;
+				}
+				if (area.height() & 1)
+				{
+					buffer[base++] &= p;
+					for (x = 0; x < run; x++)
+						buffer[base++] = 0;
+					buffer[base] &= e;
+				}
+			}
 		}
 	}
 }
 
 bool ViewZBuffer::isAreaSet(Rectangle &area)
 {
-	int x, y, base;
+	int run, x, y, base;
+	uint32_t prologue, epilogue, p = ULONG_MAX, e = ULONG_MAX;
 
 	if (screen.includes(area))
 	{
-		base = area.ul.y * screen.width() + area.ul.x;
-		for (y = 0; y < area.height(); y++)
-		{
-			for (x = 0; x < area.width(); x++)
-				if (buffer[base++] == 0)
-					return false;
+		/*
+		 * base is the starting pointer inside the buffer.
+		 */
+		base = area.ul.y * width + area.ul.x / 32;
 
-			base += screen.width() - area.width();
+		/*
+		 * Prologue and epilogue are the bit strings to be set at the beginning and end of the sequence.
+		 * Initially they are set to the offset from the start of a 32 bit word.
+		 * They are then converted to the bit strings to be set.
+		 * Prologue is the offset of the left edge of the area, epilogue is the offset of the right edge of the area.
+		 * Prologue is the count of bits to be cleared at the beginning of the first cell, epilogue is the count of bits
+		 * to be set at the end of the last cell.
+		 */
+		prologue = area.ul.x % 32;
+		epilogue = area.lr.x % 32;
+
+		/*
+		 * run is the number of bits to be set.
+		 */
+		run = area.width();
+
+		if (prologue == 0 && epilogue == 31)
+		{
+			/*
+			 * Pancake! We need to check full words only
+			 */
+			run = area.width() / 32;
+
+			for (y = 0; y < area.height() / 2; y++)
+			{
+				for (x = 0; x < run; x++)
+					if (buffer[base++] != (ULONG_MAX))
+						return false;
+				base += width;
+				for (x = 0; x < run; x++)
+					if (buffer[--base] != (ULONG_MAX))
+						return false;
+				base += width;
+			}
+			if (area.height() & 1)
+			{
+				for (x = 0; x < run; x++)
+					if (buffer[base++] != (ULONG_MAX))
+						return false;
+			}
+		}
+		else
+		{
+			/*
+			 * Convert prologue and epilogue to bit strings.
+			 */
+			if (prologue)
+				p = (ULONG_MAX) << prologue;
+			if (epilogue != 31)
+				e = (ULONG_MAX) >> (31 - epilogue);
+
+			/*
+			 * Adjust run subtracting prologue and epilogue.
+			 */
+			run -= (31 - prologue);
+			run -= epilogue;
+			run /= 32;
+
+			/*
+			 * Case 1: we need to use only p and e to set the bits,
+			 * the number of bits to be set is less than 64,
+			 * so the area covers at most 2 cells not fully set.
+			 */
+			if (run == 0)
+			{
+				/*
+				 * 1 cell only
+				 */
+				if (area.ul.x / 32 == area.lr.x / 32)
+				{
+					if (p && e)
+						p &= e;
+					else if (!p)
+						p = e;
+
+					for (y = 0; y < area.height(); y++)
+					{
+						if ((buffer[base] & p) != p)
+							return false;
+						base += width;
+					}
+				}
+				else
+				{
+					for (y = 0; y < area.height() / 2; y++)
+					{
+						if ((buffer[base++] & p) != p)
+							return false;
+						if ((buffer[base++] & e) != e)
+							return false;
+						base += width;
+						if ((buffer[--base] & e) != e)
+							return false;
+						if ((buffer[--base] & p) != p)
+							return false;
+						base += width;
+					}
+					if (area.height() & 1)
+					{
+						if ((buffer[base++] & p) != p)
+							return false;
+						if ((buffer[base] & e) != e)
+							return false;
+					}
+				}
+			}
+			/*
+			 * Case 2: number of bits is more than 64 so the number of cells involved is more than 2,
+			 * prologue and epilogue might be zero, but they cannot overlap.
+			 * Run is greater or equal to 1, so there is at least one cell fully covered by the area.
+			 */
+			else
+			{
+				for (y = 0; y < area.height() / 2; y++)
+				{
+					if ((buffer[base++] & p) != p)
+						return false;
+					for (x = 0; x < run; x++)
+						if (buffer[base++] != (ULONG_MAX))
+							return false;
+					if ((buffer[base] & e) != e)
+						return false;
+					base += width;
+					if ((buffer[base] & e) != e)
+						return false;
+					for (x = 0; x < run; x++)
+						if (buffer[--base] != (ULONG_MAX))
+							return false;
+					if ((buffer[--base] & p) != p)
+						return false;
+					base += width;
+				}
+				if (area.height() & 1)
+				{
+					if ((buffer[base++] & p) != p)
+						return false;
+					for (x = 0; x < run; x++)
+						if (buffer[base++] != (ULONG_MAX))
+							return false;
+					if ((buffer[base] & e) != e)
+						return false;
+				}
+			}
 		}
 	}
 
 	return true;
+}
+
+void ViewZBuffer::clear()
+{
+	memset(buffer, 0, width * screen.height());
 }
 
 bool ViewZBuffer::isAreaClear(Rectangle &area)
 {
-	int x, y, base;
+	int run, x, y, base;
+	uint32_t prologue, epilogue, p = ULONG_MAX, e = ULONG_MAX;
 
 	if (screen.includes(area))
 	{
-		base = area.ul.y * screen.width() + area.ul.x;
-		for (y = 0; y < area.height(); y++)
-		{
-			for (x = 0; x < area.width(); x++)
-				if (buffer[base++])
-					return false;
+		/*
+		 * base is the starting pointer inside the buffer.
+		 */
+		base = area.ul.y * width + area.ul.x / 32;
 
-			base += screen.width() - area.width();
+		/*
+		 * Prologue and epilogue are the bit strings to be set at the beginning and end of the sequence.
+		 * Initially they are set to the offset from the start of a 32 bit word.
+		 * They are then converted to the bit strings to be set.
+		 * Prologue is the offset of the left edge of the area, epilogue is the offset of the right edge of the area.
+		 * Prologue is the count of bits to be cleared at the beginning of the first cell, epilogue is the count of bits
+		 * to be set at the end of the last cell.
+		 */
+		prologue = area.ul.x % 32;
+		epilogue = area.lr.x % 32;
+
+		/*
+		 * run is the number of bits to be set.
+		 */
+		run = area.width();
+
+		if (prologue == 0 && epilogue == 31)
+		{
+			/*
+			 * Pancake! We need to check full words only
+			 */
+			run = area.width() / 32;
+
+			for (y = 0; y < area.height() / 2; y++)
+			{
+				for (x = 0; x < run; x++)
+					if (buffer[base++] != (ULONG_MAX))
+						return false;
+				base += width;
+				for (x = 0; x < run; x++)
+					if (buffer[--base] != (ULONG_MAX))
+						return false;
+				base += width;
+			}
+			if (area.height() & 1)
+			{
+				for (x = 0; x < run; x++)
+					if (buffer[base++] != (ULONG_MAX))
+						return false;
+			}
+		}
+		else
+		{
+			/*
+			 * Convert prologue and epilogue to bit strings.
+			 */
+			if (prologue)
+				p = (ULONG_MAX) << prologue;
+			if (epilogue != 31)
+				e = (ULONG_MAX) >> (31 - epilogue);
+
+			/*
+			 * Adjust run subtracting prologue and epilogue.
+			 */
+			run -= (31 - prologue);
+			run -= epilogue;
+			run /= 32;
+
+			/*
+			 * Case 1: we need to use only p and e to set the bits,
+			 * the number of bits to be set is less than 64,
+			 * so the area covers at most 2 cells not fully set.
+			 */
+			if (run == 0)
+			{
+				/*
+				 * 1 cell only
+				 */
+				if (area.ul.x / 32 == area.lr.x / 32)
+				{
+					if (p && e)
+						p &= e;
+					else if (!p)
+						p = e;
+
+					for (y = 0; y < area.height(); y++)
+					{
+						if (buffer[base] & p)
+							return false;
+						base += width;
+					}
+				}
+				else
+				{
+					for (y = 0; y < area.height() / 2; y++)
+					{
+						if (buffer[base++] & p)
+							return false;
+						if (buffer[base++] & e)
+							return false;
+						base += width;
+						if (buffer[--base] & e)
+							return false;
+						if (buffer[--base] & p)
+							return false;
+						base += width;
+					}
+					if (area.height() & 1)
+					{
+						if ((buffer[base++] & p) != p)
+							return false;
+						if ((buffer[base] & e) != e)
+							return false;
+					}
+				}
+			}
+			/*
+			 * Case 2: number of bits is more than 64 so the number of cells involved is more than 2,
+			 * prologue and epilogue might be zero, but they cannot overlap.
+			 * Run is greater or equal to 1, so there is at least one cell fully covered by the area.
+			 */
+			else
+			{
+				for (y = 0; y < area.height() / 2; y++)
+				{
+					if (buffer[base++] & p)
+						return false;
+					for (x = 0; x < run; x++)
+						if (buffer[base++])
+							return false;
+					if (buffer[base] & e)
+						return false;
+					base += width;
+					if (buffer[base] & e)
+						return false;
+					for (x = 0; x < run; x++)
+						if (buffer[--base])
+							return false;
+					if (buffer[--base] & p)
+						return false;
+					base += width;
+				}
+				if (area.height() & 1)
+				{
+					if (buffer[base++] & p)
+						return false;
+					for (x = 0; x < run; x++)
+						if (buffer[base++])
+							return false;
+					if (buffer[base] & e)
+						return false;
+				}
+			}
 		}
 	}
 
 	return true;
 }
 
+#if 0
 bool ViewZBuffer::isAreaLowerThan(Rectangle &area, uint16_t value)
 {
 	int x, y, base;
@@ -411,4 +850,5 @@ bool ViewZBuffer::isAreaLowerThan(Rectangle &area, uint16_t value)
 
 	return true;
 }
+#endif
 #endif
