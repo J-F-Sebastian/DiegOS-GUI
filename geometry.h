@@ -20,6 +20,9 @@
 #ifndef _GEOMETRY_H_
 #define _GEOMETRY_H_
 
+namespace DiegOS {
+namespace Geometry {
+
 /*
  * This class models a 2-D point on video, whose coordinates are
  * x and y and are relative to the upper left corner of the screen
@@ -291,5 +294,8 @@ public:
 	/* Lower right corner */
 	Point lr;
 };
+
+}
+}
 
 #endif

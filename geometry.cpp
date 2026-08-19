@@ -21,6 +21,8 @@
 
 #include "geometry.h"
 
+using namespace DiegOS::Geometry;
+
 Point::Point() : x(0), y(0)
 {
 }
