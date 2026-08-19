@@ -259,8 +259,51 @@ public:
 	 *
 	 * PARAMETERS IN
 	 * other - the rectangle to be verified for superposition
+	 *
+	 * RETURNS
+	 * true if the other rectangle superpose this rectangle
 	 */
 	bool superpose(Rectangle &other);
+
+	/*
+	 * Verify if this rectangle is smaller than the other rectangle.
+	 * If this rectangle is smaller than the other rectangle
+	 * then it can be included in the other rectangle,
+	 * so this rectangle can be moved inside the other rectangle.
+	 *
+	 * PARAMETERS IN
+	 * other - the rectangle to be verified for size
+	 *
+	 * RETURNS
+	 * true if this rectangle is smaller than the other rectangle
+	 */
+	bool smaller(Rectangle &other);
+
+	/*
+	 * Verify if this rectangle is shorter than the other rectangle.
+	 * If this rectangle is shorter than the other rectangle,
+	 * then it can fit other rectangle's height.
+	 *
+	 * PARAMETERS IN
+	 * other - the rectangle to be verified for size
+	 *
+	 * RETURNS
+	 * true if this rectangle is shorter than the other rectangle
+	 */
+	bool shorter(Rectangle &other);
+
+	/*
+	 * Verify if this rectangle is narrower than the other rectangle.
+	 * If this rectangle is narrower than the other rectangle,
+	 * then it can fit other rectangle's width.
+	 *
+	 * PARAMETERS IN
+	 * other - the rectangle to be verified for size
+	 *
+	 * RETURNS
+	 * true if this rectangle is narrower than the other rectangle
+	 */
+	bool narrower(Rectangle &other);
 
 	int width(void) const;
 	int height(void) const;

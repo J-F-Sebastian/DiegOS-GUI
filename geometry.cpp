@@ -171,14 +171,17 @@ void Rectangle::join(Rectangle &other)
 
 void Rectangle::center(Rectangle &other)
 {
-	if (other.includes(*this))
+	if (shorter(other))
+	{
+		int h = height();
+		ul.y += (other.height() - height()) / 2;
+		lr.y = ul.y + h - 1;
+	}
+	if (narrower(other))
 	{
 		int w = width();
-		int h = height();
 		ul.x += (other.width() - width()) / 2;
-		ul.y += (other.height() - height()) / 2;
 		lr.x = ul.x + w - 1;
-		lr.y = ul.y + h - 1;
 	}
 }
 
@@ -237,6 +240,21 @@ void Rectangle::clip(Rectangle &clipping)
 bool Rectangle::superpose(Rectangle &other)
 {
 	return (width() == other.width()) && (height() == other.height()) ? true : false;
+}
+
+bool Rectangle::smaller(Rectangle &other)
+{
+	return (shorter(other) && narrower(other)) ? true : false;
+}
+
+bool Rectangle::shorter(Rectangle &other)
+{
+	return (height() < other.height()) ? true : false;
+}
+
+bool Rectangle::narrower(Rectangle &other)
+{
+	return (width() < other.width()) ? true : false;
 }
 
 int Rectangle::width() const
