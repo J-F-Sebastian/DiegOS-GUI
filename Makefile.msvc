@@ -25,6 +25,10 @@ MYOBJS = $(MYOBJDIR)\geometry.obj
 # The Z-Buffer
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\viewzbuffer.obj
 
+# Helpers
+#MYOBJS = $(MYOBJS) $(MYOBJDIR)\list.obj
+MYOBJS = $(MYOBJS) $(MYOBJDIR)\textstring.obj
+
 # Events related objects
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\event.obj
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\eventqueue.obj
@@ -62,6 +66,7 @@ MYOBJS = $(MYOBJS) $(MYOBJDIR)\window_icon.obj
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\desktop.obj
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\resizetab.obj
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\palettetab.obj
+MYOBJS = $(MYOBJS) $(MYOBJDIR)\table.obj
 
 # Singletons
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\palettegroupinstance.obj
@@ -71,7 +76,7 @@ MYOBJS = $(MYOBJS) $(MYOBJDIR)\systempaletteinstance.obj
 # Test application
 MYOBJS = $(MYOBJS) $(MYOBJDIR)\testdesktopapp.obj
 
-CPPFLAGS = /favor:INTEL64 /W4 /GA /std:c++20 /EHcs /MP4 /c
+CPPFLAGS = /favor:INTEL64 /W4 /GA /std:c++20 /EHcs /MP4 /c /D_CRT_SECURE_NO_WARNINGS
 
 !ifdef DEBUG
 CPPFLAGS = $(CPPFLAGS) /Zi /O1
