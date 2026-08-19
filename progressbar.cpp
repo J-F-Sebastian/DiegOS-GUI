@@ -23,7 +23,7 @@
 #include "progressbar.h"
 #include "progressbar_palette.h"
 
-ProgressBar::ProgressBar(Rectangle &rect, bool showpercent) : View(rect), showPercent(showpercent), percent(36)
+ProgressBar::ProgressBar(Rectangle &rect, bool showpercent) : View(rect), showPercent(showpercent), percent(0)
 {
 }
 
@@ -33,7 +33,7 @@ void ProgressBar::drawView()
 	int pxcent;
 	ViewRender *r = GRenderer;
 	Palette *p = GPaletteGroup->getPalette(PaletteGroup::PAL_PROGRESSBAR);
-	Rectangle viewRect;
+	Rectangle viewRect, textRect;
 	getViewport(viewRect);
 
 	p->getPalette(PROGRESSBAR_BG, color);
@@ -47,8 +47,10 @@ void ProgressBar::drawView()
 	{
 		char buffer[5];
 		snprintf(buffer, sizeof(buffer), "%3d%%", percent);
-		p->getPalette(PROGRESSBAR_TEXT, color2);
-		r->text(viewRect, color2, color, buffer);
+		p->getPalette(PROGRESSBAR_TEXT, color);
+		r->textBox(buffer, textRect);
+		textRect.center(viewRect);
+		r->text(textRect, color, color2, buffer);
 	}
 }
 
