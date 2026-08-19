@@ -28,6 +28,8 @@
 #include "titlebar_palette.h"
 #include "window_icon_palette.h"
 #include "scrollbar_palette.h"
+#include "desktop_palette.h"
+#include "table_palette.h"
 
 #define BLACK 0x000000
 #define MAROON 0x800000
@@ -57,6 +59,7 @@
 #define DARKGREY 0xA9A9A9
 
 #define POWDERBLUE 0xB0E0E6
+#define CORNFLOWERBLUE 0x6495ED
 #define CORNSILK 0xFFF8DC
 #define SEAGREEN 0x2E8B57
 
@@ -110,7 +113,7 @@ static const unsigned PALETTERISCOS[] = {WHITE, 0xDDDDDD, 0xBBBBBB, 0x999999, 0x
  * 6 - blue       14 - dark grey
  * 7 - powderblue 15 - black
  */
-static const unsigned PALETTEDIEGOS[] = {WHITE, YELLOW, ORANGE, RED, MAGENTA, PURPLE, BLUE, POWDERBLUE, GREEN, SEAGREEN, CORNSILK, FUCHSIA, LIGHTGREY, SILVER, GRAY, 0x404040, BLACK};
+static const unsigned PALETTEDIEGOS[] = {WHITE, YELLOW, ORANGE, RED, MAGENTA, PURPLE, BLUE, CORNFLOWERBLUE, GREEN, SEAGREEN, CORNSILK, FUCHSIA, LIGHTGREY, SILVER, GRAY, 0x404040, BLACK};
 
 // Palette set for  PALETTE_WINOS2
 #define C(x) PALETTEWINOS2[x]
@@ -131,6 +134,8 @@ static const unsigned buttonPaletteWINOS2[] = {C(15), C(0), C(7), C(9), C(0), C(
 static const unsigned winiconPaletteWINOS2[] = {C(15), C(0), C(7), C(9), C(0), C(9), C(0)};
 // Bright, Dark, Foreground, Background, disabled
 static const unsigned scrollbarPaletteWINOS2[] = {C(15), C(0), C(3), C(7), C(0)};
+// Background1, Background2, Foreground1, Foreground2, Separators, Background sel, Foreground sel, Background disabled, Foreground disabled
+static const unsigned tablePaletteWINOS2[] = {C(12), C(14), C(15), C(15), C(0), C(7), C(15), C(14), C(12)};
 
 // Palette set for  PALETTE_DEBUG
 
@@ -150,6 +155,8 @@ static const unsigned buttonPaletteDBG[] = {WHITE, BLACK, SILVER, RED, BLACK, YE
 static const unsigned winiconPaletteDBG[] = {WHITE, BLACK, SILVER, RED, BLACK, MAGENTA, DARKGREY};
 // Bright, Dark, Foreground, Background, disabled
 static const unsigned scrollbarPaletteDBG[] = {WHITE, BLACK, SILVER, RED, BLACK};
+// Background1, Background2, Foreground1, Foreground2, Separators, Background sel, Foreground sel, Background disabled, Foreground disabled
+static const unsigned tablePaletteDBG[] = {WHITE, LIME, BLACK, BLACK, BLACK, GREEN, YELLOW, DARKGREEN, DARKGREY};
 
 // Palette set for  PALETTE_MACINTOSH
 #undef C
@@ -171,6 +178,8 @@ static const unsigned buttonPaletteMAC[] = {C(0), C(15), C(12), C(3), C(15), C(1
 static const unsigned winiconPaletteMAC[] = {C(0), C(15), C(12), C(3), C(15), C(9), C(14)};
 // Bright, Dark, Foreground, Background, disabled
 static const unsigned scrollbarPaletteMAC[] = {C(12), C(14), C(13), C(15), C(14)};
+// Background1, Background2, Foreground1, Foreground2, Background sel, Foreground sel, Background disabled, Foreground disabled
+static const unsigned tablePaletteMAC[] = {C(12), C(14), C(15), C(15), C(7), C(7), C(15), C(14), C(12)};
 
 // Palette set for  PALETTE_RISCOS
 #undef C
@@ -192,6 +201,8 @@ static const unsigned buttonPaletteRISCOS[] = {C(4), C(7), C(1), C(7), C(6), C(1
 static const unsigned winiconPaletteRISCOS[] = {C(12), C(6), C(12), C(7), C(15), C(9), C(6)};
 // Bright, Dark, Foreground, Background, disabled
 static const unsigned scrollbarPaletteRISCOS[] = {C(4), C(7), C(1), C(5), C(6)};
+// Background1, Background2, Foreground1, Foreground2, Separators, Background sel, Foreground sel, Background disabled, Foreground disabled
+static const unsigned tablePaletteRISCOS[] = {C(12), C(14), C(15), C(15), C(7), C(15), C(14), C(12), C(13)};
 
 // Palette set for  PALETTE_DIEGOS
 #undef C
@@ -213,6 +224,8 @@ static const unsigned buttonPaletteDIEGOS[] = {C(12), C(14), C(13), C(9), C(14),
 static const unsigned winiconPaletteDIEGOS[] = {C(12), C(14), C(13), C(3), C(15), C(9), C(15)};
 // Bright, Dark, Foreground, Background, disabled
 static const unsigned scrollbarPaletteDIEGOS[] = {C(12), C(14), C(13), C(15), C(14)};
+// Background1, Background2, Foreground1, Foreground2, Separators, Background sel, Foreground sel, Background disabled, Foreground disabled
+static const unsigned tablePaletteDIEGOS[] = {C(12), C(14), C(15), C(0), C(15), C(7), C(15), C(14), C(12)};
 
 class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int bitdepth)
 {
@@ -229,11 +242,11 @@ class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int
 	pal[PaletteGroup::PAL_FRAME] = new PaletteTrueColor(FRAME_PAL_NUM);
 	pal[PaletteGroup::PAL_TITLEBAR] = new PaletteTrueColor(TITLEBAR_PAL_NUM);
 	pal[PaletteGroup::PAL_PROGRESSBAR] = new PaletteTrueColor(PROGRESSBAR_PAL_NUM);
-	// FIXME: where is this one ?
-	pal[PaletteGroup::PAL_DESKTOP] = new PaletteTrueColor(1);
+	pal[PaletteGroup::PAL_DESKTOP] = new PaletteTrueColor(DESKTOP_PAL_NUM);
 	pal[PaletteGroup::PAL_BUTTON] = new PaletteTrueColor(BUTTON_PAL_NUM);
 	pal[PaletteGroup::PAL_WINICON] = new PaletteTrueColor(WINICON_PAL_NUM);
 	pal[PaletteGroup::PAL_SCROLLBAR] = new PaletteTrueColor(SCROLLBAR_PAL_NUM);
+	pal[PaletteGroup::PAL_TABLE] = new PaletteTrueColor(TABLE_PAL_NUM);
 
 	switch (sel)
 	{
@@ -246,6 +259,7 @@ class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int
 		pal[PaletteGroup::PAL_BUTTON]->loadPalette(buttonPaletteWINOS2);
 		pal[PaletteGroup::PAL_WINICON]->loadPalette(winiconPaletteWINOS2);
 		pal[PaletteGroup::PAL_SCROLLBAR]->loadPalette(scrollbarPaletteWINOS2);
+		pal[PaletteGroup::PAL_TABLE]->loadPalette(tablePaletteWINOS2);
 		break;
 
 	case SYS_PALETTE_MACINTOSH:
@@ -257,6 +271,7 @@ class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int
 		pal[PaletteGroup::PAL_BUTTON]->loadPalette(buttonPaletteMAC);
 		pal[PaletteGroup::PAL_WINICON]->loadPalette(winiconPaletteMAC);
 		pal[PaletteGroup::PAL_SCROLLBAR]->loadPalette(scrollbarPaletteMAC);
+		pal[PaletteGroup::PAL_TABLE]->loadPalette(tablePaletteMAC);
 		break;
 
 	case SYS_PALETTE_RISCOS:
@@ -268,6 +283,7 @@ class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int
 		pal[PaletteGroup::PAL_BUTTON]->loadPalette(buttonPaletteRISCOS);
 		pal[PaletteGroup::PAL_WINICON]->loadPalette(winiconPaletteRISCOS);
 		pal[PaletteGroup::PAL_SCROLLBAR]->loadPalette(scrollbarPaletteRISCOS);
+		pal[PaletteGroup::PAL_TABLE]->loadPalette(tablePaletteRISCOS);
 		break;
 
 	case SYS_PALETTE_DIEGOS:
@@ -279,6 +295,7 @@ class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int
 		pal[PaletteGroup::PAL_BUTTON]->loadPalette(buttonPaletteDIEGOS);
 		pal[PaletteGroup::PAL_WINICON]->loadPalette(winiconPaletteDIEGOS);
 		pal[PaletteGroup::PAL_SCROLLBAR]->loadPalette(scrollbarPaletteDIEGOS);
+		pal[PaletteGroup::PAL_TABLE]->loadPalette(tablePaletteDIEGOS);
 		break;
 
 	case SYS_PALETTE_DEBUG:
@@ -290,6 +307,7 @@ class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int
 		pal[PaletteGroup::PAL_BUTTON]->loadPalette(buttonPaletteDBG);
 		pal[PaletteGroup::PAL_WINICON]->loadPalette(winiconPaletteDBG);
 		pal[PaletteGroup::PAL_SCROLLBAR]->loadPalette(scrollbarPaletteDBG);
+		pal[PaletteGroup::PAL_TABLE]->loadPalette(tablePaletteDBG);
 		break;
 
 	default:
@@ -301,6 +319,7 @@ class PaletteGroup *PaletteGroupFactory::create(enum SystemColorPalette sel, int
 		delete pal[PaletteGroup::PAL_BUTTON];
 		delete pal[PaletteGroup::PAL_WINICON];
 		delete pal[PaletteGroup::PAL_SCROLLBAR];
+		delete pal[PaletteGroup::PAL_TABLE];
 		return nullptr;
 	}
 

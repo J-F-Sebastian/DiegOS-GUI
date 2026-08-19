@@ -39,6 +39,8 @@ public:
 		PAL_DESKTOP,
 		PAL_WINICON,
 		PAL_SCROLLBAR,
+		PAL_WINDOW,
+		PAL_TABLE,
 		PAL_NUM
 	};
 
