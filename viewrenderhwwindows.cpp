@@ -22,7 +22,7 @@
 #include <iostream>
 #include <cstring>
 
-#include "viewrenderhwnative.h"
+#include "viewrenderhwwindows.h"
 #include "color_utils.h"
 
 // Static member initialization
