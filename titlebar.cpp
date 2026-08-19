@@ -37,7 +37,7 @@ void TitleBar::drawView()
 	Palette *p = GPaletteGroup->getPalette(PaletteGroup::PAL_TITLEBAR);
 	getViewport(viewRect);
 
-	p->getPalette(TITELBAR_BRIGHT, color[0]);
+	p->getPalette(TITLEBAR_BRIGHT, color[0]);
 	p->getPalette(TITLEBAR_DARK, color[1]);
 
 	// Outer shadow
