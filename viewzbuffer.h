@@ -23,6 +23,8 @@
 #include <cstdint>
 #include "geometry.h"
 
+using namespace DiegOS::Geometry;
+
 /*
  * ViewZBuffer is a class managing a Z-Buffer for rendering or drawing to screen.
  * The buffer need to be initialized with the screen resolution, then it can be

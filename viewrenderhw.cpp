@@ -24,6 +24,8 @@
 #include "color_utils.h"
 #include "SDL_ttf.h"
 
+using namespace DiegOS::Geometry;
+
 static inline void to_SDL_Point(const Point &point, SDL_Point &spoint)
 {
 	spoint.x = point.x;

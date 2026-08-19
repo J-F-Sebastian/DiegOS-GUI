@@ -41,7 +41,7 @@ public:
 	 *  Point &b - reference to the ending point on screen
 	 *  uint32_t color - the color to be used (bit depth depends on the renderer)
 	 */
-	virtual void line(const Point &a, const Point &b, uint32_t color) = 0;
+	virtual void line(const DiegOS::Geometry::Point &a, const DiegOS::Geometry::Point &b, uint32_t color) = 0;
 	/*
 	 * Trace a horizontal line of len pixels starting from a with the specified color.
 	 *
@@ -50,7 +50,7 @@ public:
 	 *  int len - line length (left to right)
 	 *  uint32_t color - the color to be used (bit depth depends on the renderer)
 	 */
-	virtual void hline(const Point &a, int len, uint32_t color) = 0;
+	virtual void hline(const DiegOS::Geometry::Point &a, int len, uint32_t color) = 0;
 	/*
 	 * Trace a vertical line of len pixels starting from a with the specified color.
 	 *
@@ -59,7 +59,7 @@ public:
 	 *  int len - line length (top to bottom)
 	 *  uint32_t color - the color to be used (bit depth depends on the renderer)
 	 */
-	virtual void vline(const Point &a, int len, uint32_t color) = 0;
+	virtual void vline(const DiegOS::Geometry::Point &a, int len, uint32_t color) = 0;
 	/*
 	 * Trace a rectangle using the coordinates stored in rect with the specified color.
 	 *
@@ -67,7 +67,7 @@ public:
 	 *  Rectangle &rect - reference to the rectangle on screen
 	 *  uint32_t color - the color to be used (bit depth depends on the renderer)
 	 */
-	virtual void rectangle(const Rectangle &rect, int len, uint32_t color) = 0;
+	virtual void rectangle(const DiegOS::Geometry::Rectangle &rect, int len, uint32_t color) = 0;
 	/*
 	 * Trace a rectangle using the coordinates stored in rect with the specified color.
 	 * The rectangle is filled with the same color.
@@ -76,7 +76,7 @@ public:
 	 *  Rectangle &rect - reference to the rectangle on screen
 	 *  uint32_t color - the color to be used (bit depth depends on the renderer)
 	 */
-	virtual void filledRectangle(const Rectangle &rect, uint32_t color) = 0;
+	virtual void filledRectangle(const DiegOS::Geometry::Rectangle &rect, uint32_t color) = 0;
 	/*
 	 * Trace a rectangle using the coordinates stored in rect with the specified colors.
 	 * The rectangle is filled with the second specified color.
@@ -87,7 +87,7 @@ public:
 	 *                           first color is applied to the border, second color is used
 	 *                           to fill the rectangle.
 	 */
-	virtual void filledRectangle2(const Rectangle &rect, uint32_t colors[2]) = 0;
+	virtual void filledRectangle2(const DiegOS::Geometry::Rectangle &rect, uint32_t colors[2]) = 0;
 	/*
 	 * Trace a frame using the coordinates stored in rect with the specified colors.
 	 * The frame can be drawn using first color for upper left lines, and second color
@@ -116,7 +116,7 @@ public:
 	 * uint32_t colors[] - the colors to be used(bit depth depends on the renderer),
 	 *                     first color is applied to the border, second color is used to fill the rectangle.
 	 */
-	virtual void frame(const Rectangle &rect, int len, uint32_t colors[2], bool inner) = 0;
+	virtual void frame(const DiegOS::Geometry::Rectangle &rect, int len, uint32_t colors[2], bool inner) = 0;
 	/*
 	 * Write the specified text using the coordinates stored in rect with the specified color.
 	 * The rectangle is filled in height and width with respect to the font size and aspect ratio.
@@ -126,7 +126,7 @@ public:
 	 *  uint32_t color - the color to be used (bit depth depends on the renderer),
 	 *  char *text - Text to be written on screen
 	 */
-	virtual void textBox(const char *text, Rectangle &out) = 0;
+	virtual void textBox(const char *text, DiegOS::Geometry::Rectangle &out) = 0;
 	/*
 	 * Write the specified text using the coordinates stored in rect with the specified color.
 	 * The rectangle is filled in height and width with respect to the font size and aspect ratio.
@@ -137,7 +137,7 @@ public:
 	 *  uint32_t bcolor - the color to be used in background (bit depth depends on the renderer)
 	 *  char *text - Text to be written on screen
 	 */
-	virtual void text(const Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const char *text) = 0;
+	virtual void text(const DiegOS::Geometry::Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const char *text) = 0;
 	/*
 	 * Write the specified text using the coordinates stored in rect with the specified color.
 	 * The rectangle is filled in height and width with respect to the font size and aspect ratio.
@@ -148,11 +148,11 @@ public:
 	 *  uint32_t bcolor - the color to be used in background (bit depth depends on the renderer)
 	 *  char *text - Text to be written on screen
 	 */
-	virtual void textUNICODE(const Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const uint16_t *text) = 0;
+	virtual void textUNICODE(const DiegOS::Geometry::Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const uint16_t *text) = 0;
 
 	virtual void *loadBMP(const char *name) = 0;
 	virtual bool unloadBMP(void *bmp) = 0;
-	virtual void drawBMP(void *bmp, const Rectangle &rect) = 0;
+	virtual void drawBMP(void *bmp, const DiegOS::Geometry::Rectangle &rect) = 0;
 	/*
 	 * Start rendering phase. This method need to be called before drawing to buffers.
 	 */
@@ -183,7 +183,7 @@ public:
 	 * RETURN
 	 * A pointer to a buffer or NULL in case of failure.
 	 */
-	virtual void *createBuffer(const Rectangle &rect) = 0;
+	virtual void *createBuffer(const DiegOS::Geometry::Rectangle &rect) = 0;
 	/*
 	 * Releases a buffer used for rendering.
 	 * NOTE: be sure to remove the buffer from the renderer by calling
@@ -218,7 +218,7 @@ public:
 	 * Rectangle &rect - reference to a rectangle describing the area to be copied (inside the buffer).
 	 * Rectangle &vidmem - reference to a rectangle describing the area to be copied (inside the video memory).
 	 */
-	virtual void writeBuffer(const void *buffer, const Rectangle &rect, const Rectangle &vidmem) = 0;
+	virtual void writeBuffer(const void *buffer, const DiegOS::Geometry::Rectangle &rect, const DiegOS::Geometry::Rectangle &vidmem) = 0;
 
 protected:
 	ViewRender(int xres, int yres, int bitdepth) : xres(xres), yres(yres), bitDepth(bitdepth) {}

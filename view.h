@@ -23,6 +23,8 @@
 #include "geometry.h"
 #include "event.h"
 
+using namespace DiegOS::Geometry;
+
 /*
  * resize flags; there are 4 flags for resizing, one for each coordinate
  * of a rectangle.
