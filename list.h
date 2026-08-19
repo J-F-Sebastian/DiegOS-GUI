@@ -104,7 +104,7 @@ public:
 		{
 		}
 
-		explicit iterator(List &list, ListNode<T> *begin) : instance(&list)
+		explicit iterator(List<T> &list, ListNode<T> *begin) : instance(&list)
 		{
 			if (begin && (begin != list.head))
 				cursor = begin;
@@ -114,7 +114,7 @@ public:
 				cursor = list.tail;
 		}
 
-		explicit iterator(List &list, T *begin = nullptr) : instance(&list)
+		explicit iterator(List<T> &list, T *begin = nullptr) : instance(&list)
 		{
 			if (list.count())
 			{
@@ -200,7 +200,7 @@ public:
 		{
 		}
 
-		explicit riterator(List &list, ListNode<T> *begin) : instance(&list)
+		explicit riterator(List<T> &list, ListNode<T> *begin) : instance(&list)
 		{
 			if (begin && (begin != list.tail))
 				cursor = begin;
@@ -210,7 +210,7 @@ public:
 				cursor = list.head;
 		}
 
-		explicit riterator(List &list, T *begin = nullptr) : instance(&list)
+		explicit riterator(List<T> &list, T *begin = nullptr) : instance(&list)
 		{
 			if (list.count())
 			{
@@ -293,6 +293,17 @@ public:
 		head->linkNext(tail);
 	}
 
+	List(List &other) : items(0)
+	{
+		head = new ListNode<T>();
+		tail = new ListNode<T>();
+		head->linkNext(tail);
+
+		List::iterator it = other.begin();
+		while (it != other.end())
+			addTail(*it++);
+	}
+
 	~List()
 	{
 		clear();
@@ -325,7 +336,7 @@ public:
 		items += 1;
 	}
 
-	// Link the new item next to the target, so the new item is closer to the head
+	// Link the new item prev to the target, so the new item is closer to the tail
 	// than the target.
 	// If target is not part of the list return false, else return true.
 	bool insert(T newObject, T targetObject)
@@ -343,7 +354,7 @@ public:
 
 		// Link in the new object
 		ListNode<T> *temp = new ListNode<T>(newObject);
-		temp->linkNext(cursor);
+		temp->linkPrev(cursor);
 		items += 1;
 		return true;
 	}
