@@ -17,16 +17,25 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "config.h"
 #include "vieweventfactory.h"
+#if GFXSYSNUM == WIN
+#include "vieweventswindows.h"
+#else
 #include "vieweventsdl.h"
+#endif
 
 ViewEventManager *ViewEventFactory::create(enum EventSystemType type)
 {
 	switch (type)
 	{
+#if GFXSYSNUM == SDL
 	case EST_SDL:
 		return new ViewEventSDL();
-
+#elif GFXSYSNUM == WIN
+	case EST_WIN:
+		return new ViewEventWIN();
+#endif
 	default:
 		break;
 	}

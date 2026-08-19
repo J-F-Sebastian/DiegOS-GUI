@@ -24,7 +24,8 @@
 
 enum EventSystemType
 {
-	EST_SDL
+	EST_SDL,
+	EST_WIN
 };
 
 class ViewEventFactory

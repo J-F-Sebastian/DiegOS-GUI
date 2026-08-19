@@ -17,8 +17,18 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "config.h"
 #include "viewrenderfactory.h"
+
+#if GFXSYSNUM == SDL
 #include "viewrenderhw.h"
+#elif GFXSYSNUM == WIN
+#include <windows.h>
+#include "config.h"
+#include "viewrenderhwwindows.h"
+
+extern HWND m_hwnd;
+#endif
 
 class ViewRender *ViewRenderFactory::create(enum ViewRenderType sel, int xres, int yres, int bitdepth)
 {
@@ -28,7 +38,11 @@ class ViewRender *ViewRenderFactory::create(enum ViewRenderType sel, int xres, i
 	case VRENDER_VESA:
 		break;
 	case VRENDER_HW:
+#if GFXSYSNUM == SDL
 		return new ViewRenderHW(xres, yres, bitdepth);
+#elif GFXSYSNUM == WIN
+		return new ViewRenderHWWindows(xres, yres, bitdepth, m_hwnd);
+#endif
 	default:
 		break;
 	}
