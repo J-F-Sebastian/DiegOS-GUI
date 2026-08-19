@@ -42,7 +42,7 @@ static inline Gdiplus::Color ARGBToGDIPlusColor(uint32_t ARGB)
 	return Gdiplus::Color(c.colorARGB.a, c.colorARGB.r, c.colorARGB.g, c.colorARGB.b);
 }
 
-ViewRenderHWNative::ViewRenderHWNative(int xres, int yres, int bitdepth, HWND hwnd)
+ViewRenderHWWindows::ViewRenderHWWindows(int xres, int yres, int bitdepth, HWND hwnd)
     : ViewRender(xres, yres, bitdepth)
 {
 	hwndWindow = hwnd;
@@ -94,7 +94,7 @@ ViewRenderHWNative::ViewRenderHWNative(int xres, int yres, int bitdepth, HWND hw
 	std::cout << "GDI+ Renderer initialized successfully" << std::endl;
 }
 
-ViewRenderHWNative::~ViewRenderHWNative()
+ViewRenderHWWindows::~ViewRenderHWWindows()
 {
 	// Release current buffer if set
 	if (pCurrentBuffer)
@@ -137,7 +137,7 @@ ViewRenderHWNative::~ViewRenderHWNative()
 	}
 }
 
-void ViewRenderHWNative::line(const DiegOS::Geometry::Point &a, const DiegOS::Geometry::Point &b, uint32_t color)
+void ViewRenderHWWindows::line(const DiegOS::Geometry::Point &a, const DiegOS::Geometry::Point &b, uint32_t color)
 {
 	if (!hdcMemBuffer)
 		return;
@@ -152,7 +152,7 @@ void ViewRenderHWNative::line(const DiegOS::Geometry::Point &a, const DiegOS::Ge
 	}
 }
 
-void ViewRenderHWNative::hline(const DiegOS::Geometry::Point &a, int len, uint32_t color)
+void ViewRenderHWWindows::hline(const DiegOS::Geometry::Point &a, int len, uint32_t color)
 {
 	if (!hdcMemBuffer)
 		return;
@@ -167,7 +167,7 @@ void ViewRenderHWNative::hline(const DiegOS::Geometry::Point &a, int len, uint32
 	}
 }
 
-void ViewRenderHWNative::vline(const DiegOS::Geometry::Point &a, int len, uint32_t color)
+void ViewRenderHWWindows::vline(const DiegOS::Geometry::Point &a, int len, uint32_t color)
 {
 	if (!hdcMemBuffer)
 		return;
@@ -182,7 +182,7 @@ void ViewRenderHWNative::vline(const DiegOS::Geometry::Point &a, int len, uint32
 	}
 }
 
-void ViewRenderHWNative::rectangle(const DiegOS::Geometry::Rectangle &rect, int len, uint32_t color)
+void ViewRenderHWWindows::rectangle(const DiegOS::Geometry::Rectangle &rect, int len, uint32_t color)
 {
 	if (!hdcMemBuffer)
 		return;
@@ -210,7 +210,7 @@ void ViewRenderHWNative::rectangle(const DiegOS::Geometry::Rectangle &rect, int 
 	}
 }
 
-void ViewRenderHWNative::filledRectangle(const DiegOS::Geometry::Rectangle &rect, uint32_t color)
+void ViewRenderHWWindows::filledRectangle(const DiegOS::Geometry::Rectangle &rect, uint32_t color)
 {
 	if (!hdcMemBuffer)
 		return;
@@ -227,7 +227,7 @@ void ViewRenderHWNative::filledRectangle(const DiegOS::Geometry::Rectangle &rect
 	graphics.FillRectangle(&brush, gdiRect);
 }
 
-void ViewRenderHWNative::filledRectangle2(const DiegOS::Geometry::Rectangle &rect, uint32_t colors[2])
+void ViewRenderHWWindows::filledRectangle2(const DiegOS::Geometry::Rectangle &rect, uint32_t colors[2])
 {
 	if (!hdcMemBuffer)
 		return;
@@ -257,7 +257,7 @@ void ViewRenderHWNative::filledRectangle2(const DiegOS::Geometry::Rectangle &rec
 	graphics.FillRectangle(&brush, innerRect);
 }
 
-void ViewRenderHWNative::frame(const DiegOS::Geometry::Rectangle &rect, int len, uint32_t colors[2], bool inner)
+void ViewRenderHWWindows::frame(const DiegOS::Geometry::Rectangle &rect, int len, uint32_t colors[2], bool inner)
 {
 	if (!hdcMemBuffer || !staticPen)
 		return;
@@ -320,7 +320,7 @@ void ViewRenderHWNative::frame(const DiegOS::Geometry::Rectangle &rect, int len,
 	}
 }
 
-void ViewRenderHWNative::textBox(const char *text, DiegOS::Geometry::Rectangle &out)
+void ViewRenderHWWindows::textBox(const char *text, DiegOS::Geometry::Rectangle &out)
 {
 	if (!text || !hdcMemBuffer)
 	{
@@ -351,7 +351,7 @@ void ViewRenderHWNative::textBox(const char *text, DiegOS::Geometry::Rectangle &
 	delete[] wtext;
 }
 
-void ViewRenderHWNative::text(const DiegOS::Geometry::Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const char *text)
+void ViewRenderHWWindows::text(const DiegOS::Geometry::Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const char *text)
 {
 	if (!text || !hdcMemBuffer)
 		return;
@@ -383,7 +383,7 @@ void ViewRenderHWNative::text(const DiegOS::Geometry::Rectangle &rect, uint32_t 
 	delete[] wtext;
 }
 
-void ViewRenderHWNative::textUNICODE(const DiegOS::Geometry::Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const uint16_t *text)
+void ViewRenderHWWindows::textUNICODE(const DiegOS::Geometry::Rectangle &rect, uint32_t fcolor, uint32_t bcolor, const uint16_t *text)
 {
 	if (!text || !hdcMemBuffer)
 		return;
@@ -411,7 +411,7 @@ void ViewRenderHWNative::textUNICODE(const DiegOS::Geometry::Rectangle &rect, ui
 	graphics.DrawString(wtext, -1, &font, point, &fgBrush);
 }
 
-void *ViewRenderHWNative::loadBMP(const char *name)
+void *ViewRenderHWWindows::loadBMP(const char *name)
 {
 	if (!name)
 		return nullptr;
@@ -434,7 +434,7 @@ void *ViewRenderHWNative::loadBMP(const char *name)
 	return static_cast<void *>(image);
 }
 
-bool ViewRenderHWNative::unloadBMP(void *bmp)
+bool ViewRenderHWWindows::unloadBMP(void *bmp)
 {
 	Gdiplus::Image *image = reinterpret_cast<Gdiplus::Image *>(bmp);
 
@@ -447,7 +447,7 @@ bool ViewRenderHWNative::unloadBMP(void *bmp)
 	return false;
 }
 
-void ViewRenderHWNative::drawBMP(void *bmp, const DiegOS::Geometry::Rectangle &rect)
+void ViewRenderHWWindows::drawBMP(void *bmp, const DiegOS::Geometry::Rectangle &rect)
 {
 	if (!bmp || !hdcMemBuffer)
 		return;
@@ -468,7 +468,7 @@ void ViewRenderHWNative::drawBMP(void *bmp, const DiegOS::Geometry::Rectangle &r
 	}
 }
 
-void ViewRenderHWNative::start()
+void ViewRenderHWWindows::start()
 {
 	// Clear the screen buffer
 	if (hdcMemBuffer)
@@ -480,7 +480,7 @@ void ViewRenderHWNative::start()
 	}
 }
 
-void ViewRenderHWNative::show()
+void ViewRenderHWWindows::show()
 {
 	// Copy memory buffer to screen
 	if (hdcScreen && hdcMemBuffer)
@@ -490,7 +490,7 @@ void ViewRenderHWNative::show()
 	}
 }
 
-void ViewRenderHWNative::clear(uint32_t color)
+void ViewRenderHWWindows::clear(uint32_t color)
 {
 	if (!hdcMemBuffer)
 		return;
@@ -504,7 +504,7 @@ void ViewRenderHWNative::clear(uint32_t color)
 	DeleteObject(brush);
 }
 
-void *ViewRenderHWNative::createBuffer(const DiegOS::Geometry::Rectangle &rect)
+void *ViewRenderHWWindows::createBuffer(const DiegOS::Geometry::Rectangle &rect)
 {
 	// Create a bitmap matching the rectangle dimensions
 	HDC targetDC = hdcScreen;
@@ -526,7 +526,7 @@ void *ViewRenderHWNative::createBuffer(const DiegOS::Geometry::Rectangle &rect)
 	return static_cast<void *>(bitmap);
 }
 
-void ViewRenderHWNative::releaseBuffer(const void *buffer)
+void ViewRenderHWWindows::releaseBuffer(const void *buffer)
 {
 	if (buffer)
 	{
@@ -535,7 +535,7 @@ void ViewRenderHWNative::releaseBuffer(const void *buffer)
 	}
 }
 
-void ViewRenderHWNative::setBuffer(const void *buffer)
+void ViewRenderHWWindows::setBuffer(const void *buffer)
 {
 	if (pCurrentBuffer)
 	{
@@ -553,7 +553,7 @@ void ViewRenderHWNative::setBuffer(const void *buffer)
 	}
 }
 
-void ViewRenderHWNative::writeBuffer(const void *buffer, const DiegOS::Geometry::Rectangle &rect, const DiegOS::Geometry::Rectangle &vidmem)
+void ViewRenderHWWindows::writeBuffer(const void *buffer, const DiegOS::Geometry::Rectangle &rect, const DiegOS::Geometry::Rectangle &vidmem)
 {
 	if (!buffer || !hdcScreen)
 		return;

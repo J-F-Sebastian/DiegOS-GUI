@@ -23,11 +23,11 @@
 #include <windows.h>
 #include "viewrender.h"
 
-class ViewRenderHWNative : public ViewRender
+class ViewRenderHWWindows : public ViewRender
 {
 public:
-	ViewRenderHWNative(int xres, int yres, int bitdepth, HWND hwnd);
-	virtual ~ViewRenderHWNative();
+	ViewRenderHWWindows(int xres, int yres, int bitdepth, HWND hwnd);
+	virtual ~ViewRenderHWWindows();
 	virtual void line(const DiegOS::Geometry::Point &a, const DiegOS::Geometry::Point &b, uint32_t color) override;
 	virtual void hline(const DiegOS::Geometry::Point &a, int len, uint32_t color) override;
 	virtual void vline(const DiegOS::Geometry::Point &a, int len, uint32_t color) override;
