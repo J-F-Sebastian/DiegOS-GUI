@@ -26,7 +26,6 @@
 #include "frame_palette.h"
 #include "progressbar_palette.h"
 #include "titlebar_palette.h"
-#include "window_palette.h"
 #include "window_icon_palette.h"
 #include "scrollbar_palette.h"
 
