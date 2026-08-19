@@ -20,7 +20,7 @@
 #include <windows.h>
 #include <windowsx.h>
 
-#include "vieweventswin.h"
+#include "vieweventswindows.h"
 
 extern HWND m_hwnd;
 
