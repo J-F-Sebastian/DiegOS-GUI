@@ -76,7 +76,7 @@ enum
 {
 	/* View can be selected and can get the focus */
 	VIEW_OPT_SELECTABLE = (1 << 0),
-	/* View will be moved to foreground when selected */
+	/* View will be moved to the top (i.e. first to be drawn) when selected */
 	VIEW_OPT_TOPSELECT = (1 << 1),
 	/* View will preprocess events */
 	VIEW_OPT_PREPROCESS = (1 << 2),
@@ -290,7 +290,7 @@ public:
 	/*
 	 * If the view is visible set or clear VIEW_STATE_EXPOSED according to
 	 * exposed value.
-	 * If the view is not visible VIEW_STATE_EXPOSED is forcibely cleared.
+	 * If the view is not visible VIEW_STATE_EXPOSED is forcibly cleared.
 	 *
 	 * PARAMETERS IN
 	 * bool exposed - the view exposure
