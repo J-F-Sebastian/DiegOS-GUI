@@ -92,29 +92,6 @@ void ViewGroup::draw()
 	}
 }
 
-void ViewGroup::reDraw()
-{
-	if (getChanged(VIEW_CHANGED_REDRAW))
-	{
-		View::reDraw();
-		// Update buffers
-		if (listSize)
-		{
-			/*
-			 * Update exposed buffers
-			 */
-			forEachView([](View *head)
-				    { head->reDraw(); });
-		}
-		clearChanged(VIEW_CHANGED_REDRAW);
-	}
-}
-
-void ViewGroup::drawView()
-{
-	View::drawView();
-}
-
 void ViewGroup::handleEvent(Event *evt)
 {
 	View::handleEvent(evt);
@@ -349,13 +326,6 @@ bool ViewGroup::executeCommand(const uint16_t command, View *caller)
 				draw();
 			return true;
 
-		case CMD_REDRAW:
-			if (thisViewIsMine(caller))
-				caller->reDraw();
-			else
-				reDraw();
-			return true;
-
 		case CMD_REQ_FOCUS:
 		{
 			/*
@@ -485,8 +455,6 @@ bool ViewGroup::validateCommand(const uint16_t command)
 	switch (command)
 	{
 	case CMD_DRAW:
-	/* FALLTHRU */
-	case CMD_REDRAW:
 	/* FALLTHRU */
 	case CMD_REL_FOCUS:
 	/* FALLTHRU */
@@ -684,7 +652,7 @@ void ViewGroup::toForeground(View *target)
 
 	target->setForeground();
 	/* Now ask for redrawing */
-	sendCommandToTopView(CMD_REDRAW);
+	sendCommandToTopView(CMD_DRAW);
 }
 
 void ViewGroup::toBackground(View *target)
@@ -694,7 +662,7 @@ void ViewGroup::toBackground(View *target)
 	 */
 	target->setBackground();
 	/* Now ask for redrawing */
-	sendCommandToTopView(CMD_REDRAW);
+	sendCommandToTopView(CMD_DRAW);
 }
 
 void ViewGroup::maximize()
@@ -712,7 +680,7 @@ void ViewGroup::maximize()
 		lastrflags = getResizeMode();
 		setResizeMode(VIEW_ZOOMED);
 		/* Now ask for redrawing */
-		sendCommandToTopView(CMD_REDRAW);
+		sendCommandToTopView(CMD_DRAW);
 	}
 }
 
@@ -724,7 +692,7 @@ void ViewGroup::minimize()
 	clearResizeMode(VIEW_ZOOMED);
 	setResizeMode(lastrflags);
 	/* Now ask for redrawing */
-	sendCommandToTopView(CMD_REDRAW);
+	sendCommandToTopView(CMD_DRAW);
 }
 
 void ViewGroup::restore()
@@ -736,7 +704,7 @@ void ViewGroup::restore()
 	setResizeMode(lastrflags);
 	setLocation(lastLimits);
 	/* Now ask for redrawing */
-	sendCommandToTopView(CMD_REDRAW);
+	sendCommandToTopView(CMD_DRAW);
 }
 
 bool ViewGroup::thisViewIsMine(View *who)

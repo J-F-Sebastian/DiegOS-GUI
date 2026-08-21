@@ -83,7 +83,7 @@ void ResizeTab::handleEvent(Event *evt)
 				getParent()->setLocation(rect);
 				setChanged(VIEW_CHANGED_REDRAW);
 				/* Now ask for redrawing */
-				sendCommandToTopView(CMD_REDRAW);
+				sendCommandToTopView(CMD_DRAW);
 			}
 		}
 		else if (getParent()->getState(VIEW_STATE_DRAGGING))
@@ -92,7 +92,7 @@ void ResizeTab::handleEvent(Event *evt)
 			getParent()->clearState(VIEW_STATE_DRAGGING);
 			setChanged(VIEW_CHANGED_REDRAW);
 			/* Now ask for redrawing */
-			sendCommandToTopView(CMD_REDRAW);
+			sendCommandToTopView(CMD_DRAW);
 		}
 	}
 }

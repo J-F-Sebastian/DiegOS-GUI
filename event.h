@@ -121,9 +121,7 @@ enum
 	CMD_REL_FOCUS,
 	/* Update the view with data found in the message */
 	CMD_UPDATE,
-	/* Redraw the view */
-	CMD_REDRAW,
-	/* Draw all views */
+	/* Draw the view */
 	CMD_DRAW
 };
 

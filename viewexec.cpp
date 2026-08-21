@@ -34,7 +34,7 @@ void ViewExec::run()
 {
 	Event event;
 
-	reDraw();
+	draw();
 
 	while (getState(VIEW_STATE_EVLOOP))
 	{
@@ -55,20 +55,6 @@ void ViewExec::draw()
 		computeExposure();
 		GRenderer->start();
 		GRenderer->clear(0);
-		ViewGroup::draw();
-		GRenderer->show();
-	}
-}
-
-void ViewExec::reDraw()
-{
-	if (getState(VIEW_STATE_EVLOOP))
-	{
-		GZBuffer->clear();
-		computeExposure();
-		GRenderer->start();
-		GRenderer->clear(0);
-		ViewGroup::reDraw();
 		ViewGroup::draw();
 		GRenderer->show();
 	}

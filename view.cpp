@@ -385,6 +385,13 @@ void View::drawView()
 
 void View::draw()
 {
+	if (getChanged(VIEW_CHANGED_REDRAW))
+	{
+		GRenderer->setBuffer(renderBuffer);
+		drawView();
+		clearChanged(VIEW_CHANGED_REDRAW);
+	}
+
 	if (sflags & VIEW_STATE_EXPOSED)
 	{
 		Rectangle exposed;
@@ -412,16 +419,6 @@ void View::draw()
 	}
 }
 
-void View::reDraw()
-{
-	if (getChanged(VIEW_CHANGED_REDRAW))
-	{
-		GRenderer->setBuffer(renderBuffer);
-		drawView();
-		clearChanged(VIEW_CHANGED_REDRAW);
-	}
-}
-
 void View::handleEvent(Event *evt)
 {
 	/*
@@ -438,12 +435,12 @@ void View::handleEvent(Event *evt)
 			{
 				if (parentView->executeCommand(CMD_REQ_FOCUS, this))
 					if (focus())
-						sendCommand(CMD_REDRAW);
+						sendCommand(CMD_DRAW);
 			}
 			else
 			{
 				if (focus())
-					sendCommand(CMD_REDRAW);
+					sendCommand(CMD_DRAW);
 			}
 		}
 	}
@@ -468,10 +465,6 @@ bool View::executeCommand(const uint16_t command, View *caller)
 			draw();
 			return true;
 
-		case CMD_REDRAW:
-			reDraw();
-			return true;
-
 		case CMD_REL_FOCUS:
 			clearState(VIEW_STATE_FOCUSED | VIEW_STATE_SELECTED);
 			return true;
@@ -490,8 +483,6 @@ bool View::validateCommand(const uint16_t command)
 	switch (command)
 	{
 	case CMD_DRAW:
-	/* FALLTHRU */
-	case CMD_REDRAW:
 	/* FALLTHRU */
 	case CMD_REL_FOCUS:
 	/* FALLTHRU */

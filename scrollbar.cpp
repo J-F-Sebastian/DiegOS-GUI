@@ -60,7 +60,7 @@ void ScrollBar::handleEvent(Event *evt)
 				lastPressure = newPressure;
 				/* Now ask for redrawing of the parent */
 				setChanged(VIEW_CHANGED_REDRAW);
-				sendCommandToTopView(CMD_REDRAW);
+				sendCommandToTopView(CMD_DRAW);
 			}
 			evt->clear();
 		}
@@ -104,7 +104,7 @@ void ScrollBar::setRefElements(unsigned newval)
 		computeActivePad();
 		/* Now ask for redrawing of the parent */
 		setChanged(VIEW_CHANGED_REDRAW);
-		sendCommandToTopView(CMD_REDRAW);
+		sendCommandToTopView(CMD_DRAW);
 	}
 }
 
@@ -116,7 +116,7 @@ void ScrollBar::setRefVisible(unsigned newval)
 		computeActivePad();
 		/* Now ask for redrawing of the parent */
 		setChanged(VIEW_CHANGED_REDRAW);
-		sendCommandToTopView(CMD_REDRAW);
+		sendCommandToTopView(CMD_DRAW);
 	}
 }
 
@@ -128,7 +128,7 @@ void ScrollBar::setRefPosition(unsigned newval)
 		computeActivePad();
 		/* Now ask for redrawing of the parent */
 		setChanged(VIEW_CHANGED_REDRAW);
-		sendCommandToTopView(CMD_REDRAW);
+		sendCommandToTopView(CMD_DRAW);
 	}
 }
 

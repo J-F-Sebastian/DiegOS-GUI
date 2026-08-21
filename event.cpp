@@ -71,10 +71,7 @@ static const char *cmdToString(int cmd)
 	/* Update the view with data found in the message */
 	case CMD_UPDATE:
 		return "UPDATE";
-	/* Redraw the view */
-	case CMD_REDRAW:
-		return "REDRAW";
-	/* Draw all views */
+	/* Draw the view */
 	case CMD_DRAW:
 		return "DRAW";
 	default:

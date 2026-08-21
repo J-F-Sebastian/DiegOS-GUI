@@ -68,7 +68,7 @@ void ProgressBar::handleEvent(Event *evt)
 				percent = (msg->subCommand > 100) ? 100 : msg->subCommand;
 				setChanged(VIEW_CHANGED_REDRAW);
 				/* Now ask for redrawing */
-				sendCommandToTopView(CMD_REDRAW);
+				sendCommandToTopView(CMD_DRAW);
 			}
 			evt->clear();
 		}

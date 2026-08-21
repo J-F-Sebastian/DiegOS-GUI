@@ -32,7 +32,6 @@ public:
 	virtual void run(void);
 
 	virtual void draw(void) override;
-	virtual void reDraw(void) override;
 	virtual void sendEvent(Event *evt) override;
 
 	virtual void handleEvent(Event *evt) override;

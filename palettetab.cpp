@@ -69,7 +69,7 @@ void PaletteTab::handleEvent(Event *evt)
 				p = 0;
 
 			setChanged(VIEW_CHANGED_REDRAW);
-			sendCommandToTopView(CMD_REDRAW);
+			sendCommandToTopView(CMD_DRAW);
 		}
 	}
 }

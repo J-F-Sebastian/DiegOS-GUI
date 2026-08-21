@@ -350,21 +350,14 @@ public:
 	virtual void drawView(void);
 
 	/*
-	 * Draw the graphics of the view by copying the renderBuffer
-	 * contents to the video memory.
-	 * In case the buffer is NULL, rendering output goes directly
-	 * in the video memory so no copy takes place.
-	 */
-	virtual void draw(void);
-
-	/*
 	 * Draw the graphics of the view if VIEW_CHANGED_REDRAW is set.
 	 * After drawing the view the flag is reset.
-	 * Drawing use renderBuffer as target, if it is NULL then the
-	 * output goes to the video memory.
-	 * This method invokes drawView() and draw().
+	 * The target buffer is renderBuffer, if it is NULL then the output goes to the video memory.
+	 * Drawing is performed invoking drawView().
+	 * The renderBuffer contents are blitted to the video memory if the buffer is not NULL.
+	 * This is performed unconditionally at every call of draw().
 	 */
-	virtual void reDraw(void);
+	virtual void draw(void);
 
 	/*
 	 * Make use of the Event object to perform tasks.
