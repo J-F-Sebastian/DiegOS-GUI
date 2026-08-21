@@ -663,17 +663,14 @@ bool View::select()
 
 void View::setBorders(const Rectangle &newrect)
 {
-	if (borders != newrect)
-	{
-		borders = newrect;
+	borders = newrect;
 
-		// View was resized
-		if (!borders.superpose(extent))
-		{
-			extent.lr = Point(borders.width() - 1, borders.height() - 1);
-			updateViewport();
-			updateRenderBuffer();
-		}
+	// View was resized so the buffer needs to be updated
+	if (!borders.superpose(extent))
+	{
+		extent.lr = Point(borders.width() - 1, borders.height() - 1);
+		updateViewport();
+		updateRenderBuffer();
 		setChanged(VIEW_CHANGED_REDRAW);
 	}
 }
