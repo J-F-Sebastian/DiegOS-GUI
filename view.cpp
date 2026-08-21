@@ -401,10 +401,14 @@ void View::draw()
 		{
 			exposed = extent;
 		}
-		Rectangle dest = exposed;
-		makeGlobal(dest.ul);
-		makeGlobal(dest.lr);
-		GRenderer->writeBuffer(renderBuffer, exposed, dest);
+
+		if (exposed.width() && exposed.height())
+		{
+			Rectangle dest = exposed;
+			makeGlobal(dest.ul);
+			makeGlobal(dest.lr);
+			GRenderer->writeBuffer(renderBuffer, exposed, dest);
+		}
 	}
 }
 
