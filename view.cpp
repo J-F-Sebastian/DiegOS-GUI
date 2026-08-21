@@ -109,7 +109,6 @@ void View::getExtent(Rectangle &extnt)
 void View::localize(Rectangle &rect)
 {
 	/* Make coordinates local, relative to this view */
-	/* FIXME: Should perform clipping ? */
 	makeLocal(rect.ul);
 	makeLocal(rect.lr);
 }
