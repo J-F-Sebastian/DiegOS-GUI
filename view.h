@@ -156,8 +156,9 @@ public:
 	 * Compute minimum and maximum width and height and store
 	 * the results in min and max.
 	 * The default computation returns (0,0) in min and
-	 * (width, height) in max if owner is nil; if owner is valid
-	 * the width and height are those of the owner.
+	 * (width, height) in max.
+	 * Width and height belong to the owner's extent, if owner is valid;
+	 * otherwise the limits are INT_MAX.
 	 *
 	 * PARAMETERS OUT
 	 * Point &min - minimum width and height

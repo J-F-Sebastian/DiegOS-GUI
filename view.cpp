@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <climits>
 #include "view.h"
 #include "viewinstances.h"
 #include "background_palette.h"
@@ -50,7 +51,8 @@ View::~View()
 
 void View::sizeLimits(Point &min, Point &max)
 {
-	min.x = min.y = 0;
+	min.x = 0;
+	min.y = 0;
 
 	if (parentView)
 	{
@@ -59,8 +61,8 @@ void View::sizeLimits(Point &min, Point &max)
 	}
 	else
 	{
-		max.x = borders.width();
-		max.y = borders.height();
+		max.x = INT_MAX;
+		max.y = INT_MAX;
 	}
 }
 
