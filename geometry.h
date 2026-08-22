@@ -309,6 +309,7 @@ public:
 	int height(void) const;
 	void width(int w);
 	void height(int h);
+	int area(void) const;
 
 	inline bool operator==(const Rectangle &other)
 	{

@@ -283,6 +283,11 @@ void Rectangle::height(int h)
 		lr.y = ul.y + h - 1;
 }
 
+int Rectangle::area() const
+{
+	return width()*height();
+}
+
 void Rectangle::print()
 {
 	std::cout << "RECTANGLE " << std::hex << reinterpret_cast<intptr_t>(this) << std::dec << std::endl;
