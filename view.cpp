@@ -431,17 +431,11 @@ void View::handleEvent(Event *evt)
 		 */
 		if (evt->testPositionalEventStatus(POS_EVT_PRESSED) && !getState(VIEW_STATE_FOCUSED))
 		{
-			if (parentView)
-			{
-				if (parentView->executeCommand(CMD_REQ_FOCUS, this))
-					if (focus())
-						sendCommand(CMD_DRAW);
-			}
-			else
-			{
-				if (focus())
-					sendCommand(CMD_DRAW);
-			}
+			if (parentView && !parentView->executeCommand(CMD_REQ_FOCUS, this))
+				return;
+
+			if (focus())
+				sendCommand(CMD_DRAW);
 		}
 	}
 	else if (evt->isEventCommand())
