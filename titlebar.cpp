@@ -91,7 +91,7 @@ void TitleBar::handleEvent(Event *evt)
 		{
 			sendCommandToParent((getParent()->getResizeMode(VIEW_ZOOMED)) ? CMD_RESTORE : CMD_MAXIMIZE);
 		}
-		else if (checkAll(status, POS_EVT_PRESSED | POS_EVT_DRAG))
+		else if (checkAll(status, POS_EVT_DRAG))
 		{
 			Point newPressure(evt->getPositionalEvent()->x, evt->getPositionalEvent()->y);
 			if (!getParent()->getState(VIEW_STATE_DRAGGING))
