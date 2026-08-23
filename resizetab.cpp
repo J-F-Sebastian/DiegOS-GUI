@@ -68,7 +68,7 @@ void ResizeTab::handleEvent(Event *evt)
 	{
 		if (evt->testPositionalEventStatus(POS_EVT_DRAG))
 		{
-			bool pressed = (evt->testPositionalEventStatus(POS_EVT_PRESSED) && evt->testPositionalEventPos(POS_EVT_LEFT));
+			bool pressed = evt->testPositionalEventPos(POS_EVT_LEFT);
 
 			if (pressed)
 			{
