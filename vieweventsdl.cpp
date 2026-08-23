@@ -133,22 +133,19 @@ bool ViewEventSDL::wait(Event *evt, int timeoutms)
 		// case SDL_MOUSEWHEEL:
 		case SDL_MOUSEMOTION:
 		{
-			/*std::cout << std::hex << "m " << sdlevt.button.timestamp << " / " << (int)sdlevt.button.state << " / " << (int)sdlevt.button.x << " / " << (int)sdlevt.button.y << std::endl;*/
-			if (sdlevt.motion.state & SDL_BUTTON_LMASK)
+			uint8_t temp = SDL_GetMouseState(NULL, NULL);
+
+			mouse.buttons = 0;
+			if (temp & SDL_BUTTON_LMASK)
 				mouse.buttons = 1 << 2;
-			if (sdlevt.motion.state & SDL_BUTTON_MMASK)
+			if (temp & SDL_BUTTON_MMASK)
 				mouse.buttons = 1 << 1;
-			if (sdlevt.motion.state & SDL_BUTTON_RMASK)
+			if (temp & SDL_BUTTON_RMASK)
 				mouse.buttons = 1 << 0;
-
-			if (sdlevt.motion.state & (SDL_BUTTON_LMASK | SDL_BUTTON_MMASK | SDL_BUTTON_RMASK))
-				mouse.status |= POS_EVT_PRESSED;
-
-			mouse.status |= POS_EVT_DRAG;
 			/*
 			 * Motion clears click status
 			 */
-			mouse.status &= ~(POS_EVT_SINGLE | POS_EVT_ONEHALF | POS_EVT_DOUBLE);
+			mouse.status = (mouse.buttons) ? POS_EVT_DRAG : 0;
 			mouse.x = sdlevt.motion.x;
 			mouse.y = sdlevt.motion.y;
 			mouse.xrel = sdlevt.motion.xrel;
